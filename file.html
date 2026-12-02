@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lexical Vanilla Quick Start</title>
+
+    <!--
+      Lexical Vanilla Quick Start — meta/lexical#5840
+      File:// variant. Double-click this file to open it directly —
+      no local server needed. It works from file:// because every
+      import in the import map is an absolute https:// URL (esm.sh,
+      which sends Access-Control-Allow-Origin: *), and this file has
+      no relative module imports. Relative imports (./vendor/...)
+      do NOT work from file:// in Chrome — that is why the
+      self-hosted GitHub Pages copy needs a server. This file still
+      needs internet access, for the esm.sh CDN.
+
+      How it works: the import map below tells the browser where
+      to find the Lexical packages. They are loaded as ES modules
+      from the esm.sh CDN, all pinned to the same version (0.53.0).
+      Keep every Lexical package on the same version.
+    -->
+    <script type="importmap">
+      {
+        "imports": {
+          "lexical": "https://esm.sh/lexical@0.53.0",
+          "@lexical/extension": "https://esm.sh/@lexical/extension@0.53.0",
+          "@lexical/rich-text": "https://esm.sh/@lexical/rich-text@0.53.0",
+          "@lexical/history": "https://esm.sh/@lexical/history@0.53.0",
+          "@lexical/clipboard": "https://esm.sh/@lexical/clipboard@0.53.0"
+        }
+      }
+    </script>
+
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 640px;
+        margin: 2em auto;
+        padding: 0 1em;
+        line-height: 1.5;
+      }
+      .toolbar {
+        display: flex;
+        gap: 0.25em;
+        margin-bottom: 0.5em;
+      }
+      .toolbar button {
+        font-size: 1em;
+        padding: 0.25em 0.75em;
+        cursor: pointer;
+      }
+      .editor-wrapper {
+        position: relative;
+        border: 2px solid gray;
+        border-radius: 4px;
+      }
+      #editor {
+        min-height: 8em;
+        padding: 1em;
+        outline: none;
+      }
+      /* Placeholder text, shown only when the editor is empty. */
+      #placeholder {
+        position: absolute;
+        top: 1em;
+        left: 1em;
+        color: gray;
+        pointer-events: none;
+      }
+      /* Theme classes used by the editor (see "theme" below). */
+      .editor-paragraph {
+        margin: 0 0 1em;
+      }
+      .editor-text-bold {
+        font-weight: bold;
+      }
+      .editor-text-italic {
+        font-style: italic;
+      }
+      .editor-text-underline {
+        text-decoration: underline;
+      }
+      #editor-state {
+        width: 100%;
+        height: 180px;
+        font-family: monospace;
+        font-size: 0.8em;
+      }
+      #status {
+        color: gray;
+        font-size: 0.9em;
+      }
+      #load-error {
+        color: darkred;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lexical Vanilla Quick Start</h1>
+    <p>
+      A plain HTML + JavaScript rich-text editor. No build step.
+      Type below, select text, then use the toolbar.
+    </p>
+
+    <div class="toolbar">
+      <button type="button" id="bold-button" title="Bold"><b>B</b></button>
+      <button type="button" id="italic-button" title="Italic"><i>I</i></button>
+      <button type="button" id="underline-button" title="Underline"><u>U</u></button>
+      <button type="button" id="undo-button" title="Undo">&#8630; Undo</button>
+      <button type="button" id="redo-button" title="Redo">&#8631; Redo</button>
+    </div>
+
+    <div class="editor-wrapper">
+      <div
+        id="editor"
+        contenteditable="true"
+        role="textbox"
+        aria-label="Rich text editor"
+        aria-multiline="true"
+      ></div>
+      <div id="placeholder">Start typing&hellip;</div>
+    </div>
+
+    <p id="file-note" hidden>
+      Opened directly from file:// &mdash; no server needed. (It still
+      needs internet access, to load Lexical from esm.sh.)
+    </p>
+    <p id="status">Loading editor&hellip;</p>
+    <p id="load-error" hidden></p>
+
+    <h2>Editor state</h2>
+    <p>The editor's state as JSON, updated as you type:</p>
+    <textarea id="editor-state" readonly></textarea>
+
+    <!--
+      If the editor never starts (for example, the CDN could not be
+      reached), tell the user instead of leaving a blank page.
+      The module script below clears this timer once it runs.
+    -->
+    <script>
+      if (window.location.protocol === 'file:') {
+        document.getElementById('file-note').hidden = false;
+      }
+      window.__lexicalLoadTimer = setTimeout(function () {
+        var error = document.getElementById('load-error');
+        error.hidden = false;
+        error.textContent =
+          'The editor did not load. Check your internet connection ' +
+          '(Lexical loads from esm.sh), then reload.';
+      }, 8000);
+    </script>
+
+    <script type="module">
+      // Imports follow the official Vanilla JS quick start:
+      // https://lexical.dev/docs/getting-started/quick-start
+      import {ClipboardDOMImportExtension} from '@lexical/clipboard';
+      import {buildEditorFromExtensions} from '@lexical/extension';
+      import {HistoryExtension} from '@lexical/history';
+      import {RichTextExtension} from '@lexical/rich-text';
+      import {
+        $createParagraphNode,
+        $createTextNode,
+        $getRoot,
+        FORMAT_TEXT_COMMAND,
+        REDO_COMMAND,
+        UNDO_COMMAND,
+        configExtension,
+        defineExtension,
+      } from 'lexical';
+
+      // One root extension. It bundles the features the editor needs:
+      // - RichTextExtension: typing, bold/italic/underline, headings, quotes.
+      // - HistoryExtension: undo and redo (typing grouped in 300 ms steps).
+      // - ClipboardDOMImportExtension: pasting HTML from other apps.
+      const AppExtension = defineExtension({
+        $initialEditorState() {
+          $getRoot().append(
+            $createParagraphNode().append(
+              $createTextNode('Hello world'),
+            ),
+          );
+        },
+        dependencies: [
+          RichTextExtension,
+          ClipboardDOMImportExtension,
+          configExtension(HistoryExtension, {delay: 300}),
+        ],
+        name: 'lexical-vanilla-quickstart',
+        namespace: 'Vanilla Quick Start',
+        register(editor) {
+          const placeholder =
+            document.getElementById('placeholder');
+          const stateView = document.getElementById('editor-state');
+          // Keep the placeholder and the JSON view up to date.
+          return editor.registerUpdateListener(({editorState}) => {
+            editorState.read(() => {
+              const text = $getRoot().getTextContent();
+              placeholder.hidden = text.length > 0;
+            });
+            stateView.value = JSON.stringify(
+              editorState.toJSON(),
+              null,
+              2,
+            );
+          });
+        },
+        theme: {
+          paragraph: 'editor-paragraph',
+          text: {
+            bold: 'editor-text-bold',
+            italic: 'editor-text-italic',
+            underline: 'editor-text-underline',
+          },
+        },
+      });
+
+      const editor = buildEditorFromExtensions(AppExtension);
+      editor.setRootElement(document.getElementById('editor'));
+
+      // The editor started, so cancel the "did not load" message.
+      clearTimeout(window.__lexicalLoadTimer);
+      document.getElementById('status').textContent =
+        'Editor ready \u2014 Lexical 0.53.0';
+      // Exposed for testing only: lets an automated check confirm
+      // the editor started without clicking around.
+      window.__lexicalEditor = editor;
+      window.__lexicalReady = true;
+
+      // Toolbar: each button sends a command to the editor.
+      // mousedown is prevented so clicking a button does not
+      // move the text selection out of the editor first.
+      function addToolbarButton(id, run) {
+        const button = document.getElementById(id);
+        button.addEventListener('mousedown', (event) => {
+          event.preventDefault();
+        });
+        button.addEventListener('click', () => {
+          run();
+          editor.focus();
+        });
+      }
+
+      addToolbarButton('bold-button', () => {
+        editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'bold');
+      });
+      addToolbarButton('italic-button', () => {
+        editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic');
+      });
+      addToolbarButton('underline-button', () => {
+        editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'underline');
+      });
+      addToolbarButton('undo-button', () => {
+        editor.dispatchCommand(UNDO_COMMAND, undefined);
+      });
+      addToolbarButton('redo-button', () => {
+        editor.dispatchCommand(REDO_COMMAND, undefined);
+      });
+    </script>
+  </body>
+</html>
