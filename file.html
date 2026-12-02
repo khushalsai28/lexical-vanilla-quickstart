@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
     <title>Lexical Vanilla Quick Start</title>
 
     <!--
@@ -34,15 +35,136 @@
     </script>
 
     <style>
+      * {
+        box-sizing: border-box;
+      }
       body {
-        font-family: system-ui, sans-serif;
-        max-width: 640px;
-        margin: 2em auto;
-        padding: 0 1em;
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
         line-height: 1.5;
+        color: #ffffff;
+        background:
+          radial-gradient(560px 320px at 88% -5%, rgba(124, 58, 237, 0.6), transparent 65%),
+          radial-gradient(480px 300px at 95% 105%, rgba(45, 212, 191, 0.4), transparent 65%),
+          linear-gradient(135deg, #0b0e2a 0%, #1a1445 55%, #251a63 100%);
+        background-attachment: fixed;
+      }
+      .showcase {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 3em 1.5em;
+        display: grid;
+        grid-template-columns: minmax(280px, 380px) 1fr;
+        gap: 2.5em;
+        align-items: start;
+      }
+      .intro {
+        padding-top: 0.5em;
+      }
+      .step-pill {
+        display: inline-block;
+        padding: 0.15em 0.9em;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #241a63;
+        font-size: 0.85em;
+        font-weight: 700;
+      }
+      .eyebrow {
+        margin: 1.25em 0 0;
+        font-size: 0.8em;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #cfc8f5;
+      }
+      .intro h1 {
+        margin: 0.35em 0 0.35em;
+        font-size: 2.6em;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .subtitle {
+        margin: 0 0 1.5em;
+        font-size: 1.1em;
+        color: #d9d4f2;
+      }
+      .steps {
+        list-style: none;
+        margin: 0 0 1.75em;
+        padding: 0;
+      }
+      .steps li {
+        display: flex;
+        gap: 0.75em;
+        align-items: baseline;
+        padding: 0.45em 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .steps li:last-child {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .steps .step-number {
+        flex: none;
+        width: 1.7em;
+        height: 1.7em;
+        line-height: 1.7em;
+        text-align: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        font-size: 0.85em;
+        font-weight: 700;
+      }
+      .demo-bar {
+        display: inline-block;
+        margin: 0 0 0.75em;
+        padding: 0.6em 1em;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.35);
+        font-size: 0.9em;
+      }
+      .fineprint {
+        margin: 0;
+        font-size: 0.85em;
+        color: #b3abd9;
+      }
+      .demo-card {
+        background: #ffffff;
+        color: #1a1a2e;
+        border-radius: 16px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+      }
+      .card-chrome {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        padding: 0.65em 1em;
+        background: #eef0f7;
+        border-bottom: 1px solid #e0e3ee;
+        color: #6b7280;
+        font-size: 0.85em;
+      }
+      .card-chrome .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #cbd5e1;
+      }
+      .card-chrome .card-title {
+        margin-left: 0.4em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .card-body {
+        padding: 1.25em;
       }
       .toolbar {
         display: flex;
+        flex-wrap: wrap;
         gap: 0.25em;
         margin-bottom: 0.5em;
       }
@@ -50,16 +172,22 @@
         font-size: 1em;
         padding: 0.25em 0.75em;
         cursor: pointer;
+        background: #f1f2f6;
+        border: 1px solid #dfe3ee;
+        border-radius: 6px;
+        color: #1a1a2e;
       }
       .editor-wrapper {
         position: relative;
-        border: 2px solid gray;
+        border: 2px solid #b6bccf;
         border-radius: 4px;
+        background: #ffffff;
       }
       #editor {
         min-height: 8em;
         padding: 1em;
         outline: none;
+        color: #1a1a2e;
       }
       /* Placeholder text, shown only when the editor is empty. */
       #placeholder {
@@ -82,28 +210,80 @@
       .editor-text-underline {
         text-decoration: underline;
       }
+      .card-body h2 {
+        margin: 1em 0 0.25em;
+        font-size: 1.15em;
+      }
+      .card-body p {
+        margin: 0 0 0.75em;
+      }
       #editor-state {
         width: 100%;
         height: 180px;
         font-family: monospace;
         font-size: 0.8em;
+        background: #f7f8fc;
+        border: 1px solid #dfe3ee;
+        border-radius: 6px;
+        color: #1a1a2e;
       }
       #status {
         color: gray;
         font-size: 0.9em;
       }
+      /* :not([hidden]) so the hidden attribute still hides the note. */
+      #file-note:not([hidden]) {
+        display: inline-block;
+        padding: 0.4em 0.8em;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #3730a3;
+        font-size: 0.9em;
+      }
       #load-error {
         color: darkred;
+      }
+      @media (max-width: 860px) {
+        .showcase {
+          grid-template-columns: 1fr;
+          padding: 2em 1em;
+          gap: 1.5em;
+        }
+        .intro h1 {
+          font-size: 2em;
+        }
       }
     </style>
   </head>
   <body>
-    <h1>Lexical Vanilla Quick Start</h1>
-    <p>
-      A plain HTML + JavaScript rich-text editor. No build step.
-      Type below, select text, then use the toolbar.
-    </p>
+    <main class="showcase">
+      <section class="intro">
+        <span class="step-pill">01</span>
+        <p class="eyebrow">Meta / Lexical &mdash; Issue #5840</p>
+        <h1>Lexical Vanilla Quick Start</h1>
+        <p class="subtitle">
+          A plain HTML + JavaScript rich-text editor. No build step.
+        </p>
+        <ol class="steps">
+          <li><span class="step-number">1</span>Type in the editor</li>
+          <li><span class="step-number">2</span>Format text with the toolbar</li>
+          <li><span class="step-number">3</span>Undo and redo with history</li>
+          <li><span class="step-number">4</span>Watch the live JSON state</li>
+          <li><span class="step-number">5</span>Open it from file:// or GitHub Pages</li>
+        </ol>
+        <p class="demo-bar">Single HTML file &bull; No build step</p>
+        <p class="fineprint">
+          One file &mdash; open it, type, and format. No npm, no TypeScript,
+          no bundler.
+        </p>
+      </section>
 
+      <section class="demo-card" aria-label="Live demo">
+        <div class="card-chrome">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="card-title">Lexical Vanilla Quick Start &mdash; file://</span>
+        </div>
+        <div class="card-body">
     <div class="toolbar">
       <button type="button" id="bold-button" title="Bold"><b>B</b></button>
       <button type="button" id="italic-button" title="Italic"><i>I</i></button>
@@ -127,13 +307,16 @@
       Opened directly from file:// &mdash; no server needed. (It still
       needs internet access, to load Lexical from esm.sh.)
     </p>
-    <p id="status">Loading editor&hellip;</p>
-    <p id="load-error" hidden></p>
 
-    <h2>Editor state</h2>
-    <p>The editor's state as JSON, updated as you type:</p>
-    <textarea id="editor-state" readonly></textarea>
+          <p id="status">Loading editor&hellip;</p>
+          <p id="load-error" hidden></p>
 
+          <h2>Editor state</h2>
+          <p>The editor's state as JSON, updated as you type:</p>
+          <textarea id="editor-state" readonly></textarea>
+        </div>
+      </section>
+    </main>
     <!--
       If the editor never starts (for example, the CDN could not be
       reached), tell the user instead of leaving a blank page.
