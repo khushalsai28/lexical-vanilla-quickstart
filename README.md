@@ -4,7 +4,7 @@ A small, self-contained vanilla HTML + JavaScript rich-text editor,
 built for [meta/lexical#5840](https://github.com/meta/lexical/issues/5840):
 a quick start that needs no TypeScript, no Node, no npm, and no bundler.
 
-Lexical version: **0.53.0** (latest stable, published 2026-10-28).
+Lexical version: **0.54.0** (latest stable, published 2026-12-02).
 The code follows the official Vanilla JS quick start at
 https://lexical.dev/docs/getting-started/quick-start
 (extension API: `buildEditorFromExtensions`, `defineExtension`,
@@ -17,7 +17,7 @@ https://lexical.dev/docs/getting-started/quick-start
 | `index.html` | The main quick start. Loads Lexical from the esm.sh CDN. |
 | `file.html` | The file:// variant. Same editor; double-click it to open it with no server. |
 | `github-pages/index.html` | Same editor, self-hosted: loads Lexical from `vendor/` instead of a CDN. For GitHub Pages. |
-| `github-pages/vendor/` | 42 production ESM files (Lexical 0.53.0, ~390 KB total). Lexical's own MIT-licensed builds, not new code. |
+| `github-pages/vendor/` | 42 production ESM files (Lexical 0.54.0, ~410 KB total). Lexical's own MIT-licensed builds, not new code. |
 
 The editor has a minimal toolbar — Bold, Italic, Underline, Undo, Redo —
 starts with "Hello world", shows the placeholder "Start typing…"
@@ -54,12 +54,12 @@ file:// (see "What works from file://" below).
 Two options, both included:
 
 - **esm.sh (`index.html`)** — simplest. The import map points at
-  `https://esm.sh/lexical@0.53.0` and the four `@lexical/*`
-  packages, all pinned to 0.53.0. No files to manage. Downside: the
+  `https://esm.sh/lexical@0.54.0` and the four `@lexical/*`
+  packages, all pinned to 0.54.0. No files to manage. Downside: the
   demo depends on a third-party CDN being up.
 - **GitHub Pages (`github-pages/`)** — self-hosted. The Lexical
   files live in `vendor/`, so the page has no CDN dependency.
-  Downside: 42 files (~390 KB) to keep in the repo, and the page
+  Downside: 42 files (~410 KB) to keep in the repo, and the page
   needs http(s) — it does not work from file://.
 
 To rebuild `vendor/` for a new Lexical version:

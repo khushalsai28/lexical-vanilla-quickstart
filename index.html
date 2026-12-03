@@ -14,17 +14,17 @@
 
       How it works: the import map below tells the browser where
       to find the Lexical packages. They are loaded as ES modules
-      from the esm.sh CDN, all pinned to the same version (0.53.0).
+      from the esm.sh CDN, all pinned to the same version (0.54.0).
       Keep every Lexical package on the same version.
     -->
     <script type="importmap">
       {
         "imports": {
-          "lexical": "https://esm.sh/lexical@0.53.0",
-          "@lexical/extension": "https://esm.sh/@lexical/extension@0.53.0",
-          "@lexical/rich-text": "https://esm.sh/@lexical/rich-text@0.53.0",
-          "@lexical/history": "https://esm.sh/@lexical/history@0.53.0",
-          "@lexical/clipboard": "https://esm.sh/@lexical/clipboard@0.53.0"
+          "lexical": "https://esm.sh/lexical@0.54.0",
+          "@lexical/extension": "https://esm.sh/@lexical/extension@0.54.0",
+          "@lexical/rich-text": "https://esm.sh/@lexical/rich-text@0.54.0",
+          "@lexical/history": "https://esm.sh/@lexical/history@0.54.0",
+          "@lexical/clipboard": "https://esm.sh/@lexical/clipboard@0.54.0"
         }
       }
     </script>
@@ -393,7 +393,7 @@
       // The editor started, so cancel the "did not load" message.
       clearTimeout(window.__lexicalLoadTimer);
       document.getElementById('status').textContent =
-        'Editor ready \u2014 Lexical 0.53.0';
+        'Editor ready \u2014 Lexical 0.54.0';
       // Exposed for testing only: lets an automated check confirm
       // the editor started without clicking around.
       window.__lexicalEditor = editor;

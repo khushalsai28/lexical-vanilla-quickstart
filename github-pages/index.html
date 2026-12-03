@@ -16,7 +16,7 @@
       Same editor, same code — only the import map is different:
       instead of the esm.sh CDN, the Lexical packages are loaded
       from the vendor/ folder in this repo (production ESM builds,
-      Lexical 0.53.0, MIT-licensed; see README.md).
+      Lexical 0.54.0, MIT-licensed; see README.md).
       Keep every Lexical package on the same version.
     -->
     <script type="importmap">
@@ -433,7 +433,7 @@
       // The editor started, so cancel the "did not load" message.
       clearTimeout(window.__lexicalLoadTimer);
       document.getElementById('status').textContent =
-        'Editor ready \u2014 Lexical 0.53.0';
+        'Editor ready \u2014 Lexical 0.54.0';
       // Exposed for testing only: lets an automated check confirm
       // the editor started without clicking around.
       window.__lexicalEditor = editor;
